@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management Dashboard</title>
+  <style>
+    /* Reset & Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f4f6;
+      color: #1f2937;
+      padding: 24px;
+    }
+
+    /* Container layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Dashboard Header */
+    .header {
+      margin-bottom: 32px;
+    }
+    .header h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+    }
+    .header p {
+      color: #6b7280;
+    }
+
+    /* Quick Stats Banner */
+    .stats-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .stat-label {
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #4f46e5;
+      margin-top: 4px;
+    }
+
+    /* Action & Search Bar */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      padding: 10px 16px;
+      width: 300px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background-color: white;
+    }
+    .search-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+    .add-btn {
+      padding: 10px 20px;
+      background-color: #4f46e5;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .add-btn:hover {
+      background-color: #4338ca;
+    }
+
+    /* Student Cards Grid */
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    /* Individual Student Card */
+    .student-card {
+      background-color: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #e5e7eb;
+    }
+    .card-accent {
+      height: 6px;
+      background: linear-gradient(90deg, #4f46e5, #818cf8);
+    }
+    .card-body {
+      padding: 24px;
+      flex-grow: 1;
+    }
+    .student-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .avatar-placeholder {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #e0e7ff;
+      color: #4f46e5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    .student-id {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+    .student-name {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #111827;
+    }
+    .info-group {
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+    .info-label {
+      color: #6b7280;
+    }
+    .info-value {
+      font-weight: 500;
+      color: #374151;
+    }
+    
+    /* GPA Badges */
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-good { background-color: #ecfdf5; color: #059669; }
+    .badge-average { background-color: #fffbeb; color: #d97706; }
+
+    /* Card Action Footer */
+    .card-footer {
+      padding: 16px 24px;
+      background-color: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .action-link {
+      font-size: 0.85rem;
+      color: #4f46e5;
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .action-link.delete {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>Student Management System</h1>
+      <p>Overview of active enrollments, grades, and academic standings.</p>
+    </header>
+
+    <!-- Statistics -->
+    <section class="stats-banner">
+      <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value">1,248</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average GPA</div>
+        <div class="stat-value">3.62</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Attendance Rate</div>
+        <div class="stat-value">94.2%</div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <div class="controls">
+      <input type="text" class="search-input" placeholder="Search students by name...">
+      <button class="add-btn">+ Add Student</button>
+    </div>
+
+    <!-- Student Cards Grid -->
+    <main class="student-grid">
+      
+      <!-- Student 1 -->
+      <div class="student-card">
+        <div class="card-accent"></div>
+        <div class="card-body">
+          <div class="student-meta">
+            <div class="avatar-placeholder">EM</div>
+            <div>
+              <div class="student-name">Emily Martinez</div>
+              <div class="student-id">ID: #2026-0042</div>
+            </div>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Major:</span>
+            <span class="info-value">Computer Science</span>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Year:</span>
+            <span class="info-value">Junior</span>
+          </div>
+          <div class="info-group" style="margin-top: 12px;">
+            <span class="info-label">GPA:</span>
+            <span class="badge badge-good">3.91</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="action-link">View Profile</span>
+        </div>
+      </div>
+
+      <!-- Student 2 -->
+      <div class="student-card">
+        <div class="card-accent"></div>
+        <div class="card-body">
+          <div class="student-meta">
+            <div class="avatar-placeholder">jc</div>
+            <div>
+              <div class="student-name">Jordan Chang</div>
+              <div class="student-id">ID: #2025-0119</div>
+            </div>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Major:</span>
+            <span class="info-value">Mechanical Eng.</span>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Year:</span>
+            <span class="info-value">Senior</span>
+          </div>
+          <div class="info-group" style="margin-top: 12px;">
+            <span class="info-label">GPA:</span>
+            <span class="badge badge-good">3.75</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="action-link">View Profile</span>
+        </div>
+      </div>
+
+      <!-- Student 3 -->
+      <div class="student-card">
+        <div class="card-accent"></div>
+        <div class="card-body">
+          <div class="student-meta">
+            <div class="avatar-placeholder">MT</div>
+            <div>
+              <div class="student-name">Marcus Turner</div>
+              <div class="student-id">ID: #2026-0881</div>
+            </div>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Major:</span>
+            <span class="info-value">Business Admin.</span>
+          </div>
+          <div class="info-group">
+            <span class="info-label">Year:</span>
+            <span class="info-value">Sophomore</span>
+          </div>
+          <div class="info-group" style="margin-top: 12px;">
+            <span class="info-label">GPA:</span>
+            <span class="badge badge-average">3.12</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <span class="action-link">View Profile</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+</body>
+</html>
